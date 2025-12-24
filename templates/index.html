@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Sundaram AMC Chatbot{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Header with User Info -->
+    <nav class="navbar">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+            <i class="fas fa-chart-line"></i>
+            <h1>Sundaram AMC</h1>
+        </a>
+        <div class="navbar-menu">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="{{ url_for('index') }}" class="nav-link active">
+                <i class="fas fa-robot"></i> AI Assistant
+            </a>
+            <a href="{{ url_for('portfolio') }}" class="nav-link">
+                <i class="fas fa-wallet"></i> Portfolio
+            </a>
+            <div class="user-dropdown">
+                <button class="dropdown-toggle" id="userMenu">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ current_user.username }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                <div class="dropdown-menu" id="dropdownMenu">
+                    <a href="{{ url_for('profile') }}" class="dropdown-item">
+                        <i class="fas fa-user"></i> Profile
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="dropdown-item">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ url_for('logout') }}" class="dropdown-item logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Left: Chat Section -->
+        <section class="chat-section">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <i class="fas fa-comments"></i>
+                    <h2>Sundaram AI Assistant</h2>
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Online</span>
+                </div>
+                <div class="chat-actions">
+                    <button class="btn-action" id="clearChat" title="Clear Chat">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="btn-action" id="toggleTheme" title="Toggle Theme">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn-action" id="voiceBtn" title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- Messages will be added here by JavaScript -->
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h4><i class="fas fa-bolt"></i> Quick Actions</h4>
+                <div class="quick-buttons">
+                    <button class="quick-btn" onclick="sendQuickQuery('What is NAV?')">
+                        <i class="fas fa-rupee-sign"></i> What is NAV?
+                    </button>
+                    <button class="quick-btn" onclick="sendQuickQuery('Calculate SIP for 5000 monthly for 10 years at 12%')">
+                        <i class="fas fa-calculator"></i> SIP Calculator
+                    </button>
+                    <button class="quick-btn" onclick="sendQuickQuery('List Sundaram mutual funds')">
+                        <i class="fas fa-list"></i> List Funds
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-section">
+                <div class="input-wrapper">
+                    <input type="text" 
+                           id="userInput" 
+                           placeholder="Ask about mutual funds, NAV, SIP, investments..."
+                           autocomplete="off">
+                    <button class="btn-send" id="sendBtn">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+                <div class="input-hint">
+                    <i class="fas fa-lightbulb"></i>
+                    <span>Try: "NAV of Small Cap Fund" or "Calculate SIP"</span>
+                </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <span>Sundaram Assistant is typing...</span>
+            </div>
+        </section>
+
+        <!-- Right: Info Section -->
+        <aside class="info-section">
+            <!-- User Info -->
+            <div class="info-card user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="user-details">
+                    <h4>{{ current_user.full_name or current_user.username }}</h4>
+                    <p class="user-email">{{ current_user.email }}</p>
+                    <p class="user-member">Member since {{ current_user.created_at.strftime('%b %Y') }}</p>
+                </div>
+                <a href="{{ url_for('profile') }}" class="btn-profile">
+                    <i class="fas fa-edit"></i> Edit Profile
+                </a>
+            </div>
+
+            <!-- Calculator -->
+            <div class="info-card calculator">
+                <h3><i class="fas fa-calculator"></i> Quick Calculator</h3>
+                <div class="calc-tabs">
+                    <button class="calc-tab active" data-type="sip">SIP</button>
+                    <button class="calc-tab" data-type="lumpsum">Lumpsum</button>
+                </div>
+                
+                <div class="calc-form" id="sipForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-rupee-sign"></i> Monthly Amount</label>
+                        <input type="number" id="sipAmount" placeholder="e.g., 5000">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Years</label>
+                        <input type="number" id="sipYears" placeholder="e.g., 10">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-chart-line"></i> Expected Return (%)</label>
+                        <input type="number" id="sipReturn" placeholder="e.g., 12">
+                    </div>
+                    <button class="btn-calc" onclick="calculateSIP()">
+                        <i class="fas fa-calculator"></i> Calculate
+                    </button>
+                </div>
+
+                <div class="calc-result" id="calcResult"></div>
+            </div>
+
+            <!-- Recent Conversations -->
+            <div class="info-card recent-chats">
+                <h3><i class="fas fa-history"></i> Recent Chats</h3>
+                <div id="recentChats">
+                    <!-- Will be loaded by JavaScript -->
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <p>© 2024 Sundaram Asset Management Company Ltd. All rights reserved.</p>
+        <p class="disclaimer">
+            <i class="fas fa-exclamation-triangle"></i>
+            Mutual fund investments are subject to market risks. Read all scheme related documents carefully.
+        </p>
+    </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+<script>
+    // Pass user info to JavaScript
+    const userInfo = {
+        username: "{{ current_user.username }}",
+        fullName: "{{ current_user.full_name or current_user.username }}",
+        email: "{{ current_user.email }}"
+    };
+</script>
+{% endblock %}

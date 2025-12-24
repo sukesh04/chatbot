@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Register - Sundaram AMC{% endblock %}
+{% block body_class %}auth-page register-page{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>Sundaram AMC</h1>
+            </div>
+            <p class="tagline">Create your account</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                <label for="username">
+                    <i class="fas fa-user"></i> Username
+                </label>
+                {{ form.username(class="form-control", placeholder="Choose a username") }}
+                {% if form.username.errors %}
+                    <div class="error">{{ form.username.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="email">
+                    <i class="fas fa-envelope"></i> Email
+                </label>
+                {{ form.email(class="form-control", placeholder="your@email.com") }}
+                {% if form.email.errors %}
+                    <div class="error">{{ form.email.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="full_name">
+                    <i class="fas fa-id-card"></i> Full Name
+                </label>
+                {{ form.full_name(class="form-control", placeholder="Enter your full name") }}
+                {% if form.full_name.errors %}
+                    <div class="error">{{ form.full_name.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">
+                    <i class="fas fa-phone"></i> Phone Number
+                </label>
+                {{ form.phone(class="form-control", placeholder="+91 9876543210") }}
+                {% if form.phone.errors %}
+                    <div class="error">{{ form.phone.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                {{ form.password(class="form-control", placeholder="Create a password") }}
+                {% if form.password.errors %}
+                    <div class="error">{{ form.password.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                {{ form.confirm_password(class="form-control", placeholder="Confirm your password") }}
+                {% if form.confirm_password.errors %}
+                    <div class="error">{{ form.confirm_password.errors[0] }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-agreement">
+                <label class="checkbox">
+                    <input type="checkbox" name="terms" required>
+                    <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                </label>
+            </div>
+            
+            {{ form.submit(class="btn-auth btn-register") }}
+            
+            <div class="auth-links">
+                <p>Already have an account? 
+                    <a href="{{ url_for('login') }}" class="link">Sign in here</a>
+                </p>
+            </div>
+        </form>
+    </div>
+    
+    <div class="auth-side">
+        <div class="side-content">
+            <h2>Join Thousands of Investors</h2>
+            <p>Start your investment journey with India's trusted mutual fund partner.</p>
+            
+            <div class="benefits">
+                <div class="benefit">
+                    <i class="fas fa-shield-alt"></i>
+                    <h4>Secure & Private</h4>
+                    <p>Bank-level security for your data</p>
+                </div>
+                <div class="benefit">
+                    <i class="fas fa-clock"></i>
+                    <h4>24/7 Support</h4>
+                    <p>Round-the-clock assistance</p>
+                </div>
+                <div class="benefit">
+                    <i class="fas fa-chart-pie"></i>
+                    <h4>Portfolio Insights</h4>
+                    <p>Smart analytics for your investments</p>
+                </div>
+                <div class="benefit">
+                    <i class="fas fa-rupee-sign"></i>
+                    <h4>Zero Commission</h4>
+                    <p>No hidden charges or fees</p>
+                </div>
+            </div>
+            
+            <div class="testimonial">
+                <p>"The AI assistant helped me choose the right funds. My portfolio is up 18% in a year!"</p>
+                <div class="author">
+                    <strong>Rahul Sharma</strong>
+                    <span>Investor since 2022</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
